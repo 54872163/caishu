@@ -1,53 +1,201 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <title>猜数字游戏</title>
-  <script>
-    // 生成一个0到100之间的随机整数
-    var secret = Math.floor(Math.random() * 101);
-    // 初始化猜测次数为0
-    var count = 0;
-    // 定义一个函数，检查用户输入的数字是否正确
-    function checkGuess() {
-      // 获取用户输入的数字
-      var guess = document.getElementById("guess").value;
-      // 将字符串转换为数字
-      guess = parseInt(guess);
-      // 增加猜测次数
-      count++;
-      // 获取显示结果的元素
-      var result = document.getElementById("result");
-      // 判断用户输入的数字是否合法
-      if (isNaN(guess) || guess < 0 || guess > 100) {
-        // 显示提示信息
-        result.innerHTML = "请输入一个0到100之间的整数！";
-      } else {
-        // 判断用户输入的数字是否等于随机数
-        if (guess == secret) {
-          // 显示恭喜信息
-          result.innerHTML = `恭喜韩金潼！猜对了！你一共猜了${count}次。`;
-          // 禁用输入框和按钮
-          document.getElementById("guess").disabled = true;
-          document.getElementById("submit").disabled = true;
-        } else if (guess > secret) {
-          // 显示猜大了的信息
-          result.innerHTML = "猜的有点大，再试一次！";
-	  count=count+1;
-        } else {
-          // 显示猜小了的信息
-          result.innerHTML = "猜的有点小，再试一次！";
-	  count=count+1;
-        }
-      }
+  <!-- 移动端自适应关键标签 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>猜数字游戏霍嘉森做的</title>
+  
+  <style>
+    /* 基础样式与渐变背景 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-  </script>
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #333;
+    }
+
+    /* 居中白色卡片容器 */
+    .card {
+      background: #ffffff;
+      padding: 30px 25px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 12px;
+      color: #2c3e50;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: #666;
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+
+    /* 输入框与按钮布局 */
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: #4a90e2;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #4a90e2;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      background-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    /* 反馈结果提示区域 */
+    #result {
+      font-size: 16px;
+      font-weight: 600;
+      min-height: 24px;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* 重置/再玩一次按钮 */
+    .restart-btn {
+      margin-top: 15px;
+      background-color: #2ecc71;
+      display: none; /* 默认隐藏，猜中后显示 */
+      width: 100%;
+    }
+  </style>
 </head>
 <body>
-  <h1>猜数字游戏</h1>
-  <p>请输入一个0到100之间的整数，看看你能否猜中！</p>
-  <input type="text" id="guess" placeholder="请输入你的猜测">
-  <button id="submit" onclick="checkGuess()">提交</button>
-  <p id="result"></p>
+
+  <div class="card">
+    <h1>猜数字游戏</h1>
+    <p class="subtitle">请输入一个 <strong>0 到 100</strong> 之间的整数，看看你能否猜中！</p>
+
+    <div class="input-group">
+      <!-- type="number" 可以在手机端自动唤起数字键盘 -->
+      <input type="number" id="guess" placeholder="输入你的猜测" min="0" max="100" onkeydown="handleKeyPress(event)">
+      <button id="submit" onclick="checkGuess()">提交</button>
+    </div>
+
+    <p id="result"></p>
+    <button id="restart" class="restart-btn" onclick="initGame()">再玩一次</button>
+  </div>
+
+  <script>
+    var secret;
+    var count;
+
+    // 初始化/重置游戏
+    function initGame() {
+      secret = Math.floor(Math.random() * 101);
+      count = 0;
+      
+      var guessInput = document.getElementById("guess");
+      var submitBtn = document.getElementById("submit");
+      var result = document.getElementById("result");
+      var restartBtn = document.getElementById("restart");
+
+      guessInput.disabled = false;
+      submitBtn.disabled = false;
+      guessInput.value = "";
+      result.innerHTML = "";
+      result.style.color = "#333";
+      restartBtn.style.display = "none";
+      guessInput.focus();
+    }
+
+    // 检查输入逻辑
+    function checkGuess() {
+      var guessInput = document.getElementById("guess");
+      var guess = parseInt(guessInput.value);
+      var result = document.getElementById("result");
+
+      // 验证输入合法性
+      if (isNaN(guess) || guess < 0 || guess > 100) {
+        result.innerHTML = "⚠️ 请输入一个0到100之间的有效整数！";
+        result.style.color = "#e74c3c";
+        return;
+      }
+
+      // 只有合法输入才增加猜测次数
+      count++;
+
+      if (guess === secret) {
+        result.innerHTML = `🎉 恭喜韩金潼！猜对了！你一共猜了 <strong>${count}</strong> 次。`;
+        result.style.color = "#27ae60";
+        
+        // 禁用输入与提交，显示再玩一次按钮
+        document.getElementById("guess").disabled = true;
+        document.getElementById("submit").disabled = true;
+        document.getElementById("restart").style.display = "block";
+      } else if (guess > secret) {
+        result.innerHTML = "📈 猜的有点大，再试一次！";
+        result.style.color = "#e67e22";
+      } else {
+        result.innerHTML = "📉 猜的有点小，再试一次！";
+        result.style.color = "#e67e22";
+      }
+
+      // 提交后自动清空输入框并聚焦
+      guessInput.value = "";
+      guessInput.focus();
+    }
+
+    // 支持键盘回车提交
+    function handleKeyPress(event) {
+      if (event.key === "Enter") {
+        checkGuess();
+      }
+    }
+
+    // 页面加载完成时初始化游戏
+    window.onload = initGame;
+  </script>
+
 </body>
 </html>
