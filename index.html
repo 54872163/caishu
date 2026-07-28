@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>猜数字游戏</title>
+  <script>
+    // 生成一个0到100之间的随机整数
+    var secret = Math.floor(Math.random() * 101);
+    // 初始化猜测次数为0
+    var count = 0;
+    // 定义一个函数，检查用户输入的数字是否正确
+    function checkGuess() {
+      // 获取用户输入的数字
+      var guess = document.getElementById("guess").value;
+      // 将字符串转换为数字
+      guess = parseInt(guess);
+      // 增加猜测次数
+      count++;
+      // 获取显示结果的元素
+      var result = document.getElementById("result");
+      // 判断用户输入的数字是否合法
+      if (isNaN(guess) || guess < 0 || guess > 100) {
+        // 显示提示信息
+        result.innerHTML = "请输入一个0到100之间的整数！";
+      } else {
+        // 判断用户输入的数字是否等于随机数
+        if (guess == secret) {
+          // 显示恭喜信息
+          result.innerHTML = `恭喜韩金潼！猜对了！你一共猜了${count}次。`;
+          // 禁用输入框和按钮
+          document.getElementById("guess").disabled = true;
+          document.getElementById("submit").disabled = true;
+        } else if (guess > secret) {
+          // 显示猜大了的信息
+          result.innerHTML = "猜的有点大，再试一次！";
+	  count=count+1;
+        } else {
+          // 显示猜小了的信息
+          result.innerHTML = "猜的有点小，再试一次！";
+	  count=count+1;
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1>猜数字游戏</h1>
+  <p>请输入一个0到100之间的整数，看看你能否猜中！</p>
+  <input type="text" id="guess" placeholder="请输入你的猜测">
+  <button id="submit" onclick="checkGuess()">提交</button>
+  <p id="result"></p>
+</body>
+</html>
