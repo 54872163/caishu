@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- 移动端自适应关键标签 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>猜数字游戏霍嘉森做的</title>
+  <title>猜数字游戏我做的</title>
   
   <style>
     /* 基础样式与渐变背景 */
@@ -45,8 +45,25 @@
     .subtitle {
       font-size: 15px;
       color: #666;
-      margin-bottom: 25px;
+      margin-bottom: 15px;
       line-height: 1.5;
+    }
+
+    /* 剩余机会提示框 */
+    .chance-badge {
+      display: inline-block;
+      background-color: #eef2f7;
+      color: #4a5568;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .chance-badge span {
+      color: #e74c3c;
+      font-size: 16px;
     }
 
     /* 输入框与按钮布局 */
@@ -105,7 +122,7 @@
     .restart-btn {
       margin-top: 15px;
       background-color: #2ecc71;
-      display: none; /* 默认隐藏，猜中后显示 */
+      display: none; /* 默认隐藏 */
       width: 100%;
     }
   </style>
@@ -114,10 +131,14 @@
 
   <div class="card">
     <h1>猜数字游戏霍嘉森做的</h1>
-    <p class="subtitle">请输入一个 <strong>0 到 100</strong> 之间的整数，看看你能否猜中！</p>
+    <p class="subtitle">请输入一个 <strong>0 到 100</strong> 之间的整数！</p>
+    
+    <!-- 剩余机会提示 -->
+    <div class="chance-badge">
+      剩余机会：<span id="remains-num">7</span> 次
+    </div>
 
     <div class="input-group">
-      <!-- type="number" 可以在手机端自动唤起数字键盘 -->
       <input type="number" id="guess" placeholder="输入你的猜测" min="0" max="100" onkeydown="handleKeyPress(event)">
       <button id="submit" onclick="checkGuess()">提交</button>
     </div>
@@ -129,6 +150,7 @@
   <script>
     var secret;
     var count;
+    var maxCount = 7; // 最高次数上限
 
     // 初始化/重置游戏
     function initGame() {
@@ -140,6 +162,7 @@
       var result = document.getElementById("result");
       var restartBtn = document.getElementById("restart");
 
+      document.getElementById("remains-num").innerText = maxCount;
       guessInput.disabled = false;
       submitBtn.disabled = false;
       guessInput.value = "";
@@ -164,15 +187,19 @@
 
       // 只有合法输入才增加猜测次数
       count++;
+      var remains = maxCount - count;
+      document.getElementById("remains-num").innerText = remains;
 
+      // 判断猜中逻辑
       if (guess === secret) {
         result.innerHTML = `🎉 恭喜韩金潼！猜对了！你一共猜了 <strong>${count}</strong> 次。`;
         result.style.color = "#27ae60";
-        
-        // 禁用输入与提交，显示再玩一次按钮
-        document.getElementById("guess").disabled = true;
-        document.getElementById("submit").disabled = true;
-        document.getElementById("restart").style.display = "block";
+        endGame();
+      } else if (remains <= 0) {
+        // 次数耗尽，游戏失败
+        result.innerHTML = `💥 韩金潼你个废物！正确答案是 <strong>${secret}</strong>。`;
+        result.style.color = "#e74c3c";
+        endGame();
       } else if (guess > secret) {
         result.innerHTML = "📈 猜的有点大，再试一次！";
         result.style.color = "#e67e22";
@@ -181,9 +208,15 @@
         result.style.color = "#e67e22";
       }
 
-      // 提交后自动清空输入框并聚焦
       guessInput.value = "";
       guessInput.focus();
+    }
+
+    // 结束游戏（胜利或失败时调用）
+    function endGame() {
+      document.getElementById("guess").disabled = true;
+      document.getElementById("submit").disabled = true;
+      document.getElementById("restart").style.display = "block";
     }
 
     // 支持键盘回车提交
